@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+.idea/
+.vscode/
+
+results/
+figures/
+logs/
+*.csv
+*.pcap
+*.patch.rej
+
+data/*
+!data/README.md

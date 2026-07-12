@@ -1,0 +1,44 @@
+diff --git a/src/internet/model/tcp-socket-state.h b/src/internet/model/tcp-socket-state.h
+index 9655bd9..c231198 100644
+--- a/src/internet/model/tcp-socket-state.h
++++ b/src/internet/model/tcp-socket-state.h
+@@ -196,6 +196,11 @@ class TcpSocketState : public Object
+ 
+     Time m_minRtt{Time::Max()}; //!< Minimum RTT observed throughout the connection
+ 
++    uint32_t m_peerRwnd{0}; //!< Last advertised window from the peer (bytes, scaled).
++                            //!< Exposed for congestion controls that interpret the
++                            //!< receive window as in-band feedback (e.g. LGCC
++                            //!< carrying capacity k = rwnd * 8 bits/s).
++
+     TracedValue<uint32_t> m_bytesInFlight{0}; //!< Bytes in flight
+     bool m_isCwndLimited{false};              //!< Whether throughput is limited by cwnd
+     TracedValue<Time> m_srtt;                 //!< Smoothed RTT
+diff --git a/src/internet/model/tcp-socket-base.cc b/src/internet/model/tcp-socket-base.cc
+index e0a91c7..c0ebe1d 100644
+--- a/src/internet/model/tcp-socket-base.cc
++++ b/src/internet/model/tcp-socket-base.cc
+@@ -1376,6 +1376,7 @@ TcpSocketBase::DoForwardUp(Ptr<Packet> packet, const Address& fromAddress, const
+          * saved anyway..
+          */
+         m_rWnd = tcpHeader.GetWindowSize();
++        m_tcb->m_peerRwnd = m_rWnd.Get();
+ 
+         if (tcpHeader.HasOption(TcpOption::WINSCALE) && m_winScalingEnabled)
+         {
+@@ -4506,6 +4507,7 @@ TcpSocketBase::UpdateWindowSize(const TcpHeader& header)
+     if (m_state < ESTABLISHED)
+     {
+         m_rWnd = receivedWindow;
++        m_tcb->m_peerRwnd = m_rWnd.Get();
+         NS_LOG_LOGIC("State less than ESTABLISHED; updating rWnd to " << m_rWnd);
+         return;
+     }
+@@ -4535,6 +4537,7 @@ TcpSocketBase::UpdateWindowSize(const TcpHeader& header)
+     if (update)
+     {
+         m_rWnd = receivedWindow;
++        m_tcb->m_peerRwnd = m_rWnd.Get();
+         NS_LOG_LOGIC("updating rWnd to " << m_rWnd);
+     }
+ }

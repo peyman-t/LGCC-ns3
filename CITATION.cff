@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the relevant paper and this repository."
+title: "LGCC for ns-3"
+type: software
+authors:
+  - family-names: Teymoori
+    given-names: Peyman
+    affiliation: University of South-Eastern Norway
+version: 0.1.0
+date-released: 2026-07-12
+repository-code: "https://github.com/peyman-t/LGCC-ns3"
+license: GPL-2.0-only

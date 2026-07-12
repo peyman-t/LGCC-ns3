@@ -1,0 +1,21 @@
+name: build
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  ns3:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Configure and build
+        run: bash tools/configure.sh default
+      - name: Smoke test
+        run: bash tools/smoke-test.sh
